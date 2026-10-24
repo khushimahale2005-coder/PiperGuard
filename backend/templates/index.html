@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#173d2b">
+    <meta name="description" content="PiperGuard helps identify possible black pepper leaf nutrient deficiencies using image-based AI classification.">
+    <title>Home | PiperGuard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<header class="header">
+    <a class="logo" href="/">🌿 PiperGuard</a>
+
+    <nav class="navigation" aria-label="Main navigation">
+        <a class="nav-link active" href="/">Home</a>
+        <a class="nav-link" href="/analysis">Leaf Analysis</a>
+        <a class="nav-link" href="/guide">Nutrient Guide</a>
+        <a class="nav-link" href="/history-page">History</a>
+        <a class="nav-link" href="/about">About</a>
+    </nav>
+</header>
+
+<main>
+    <section class="dashboard-hero" id="home">
+        <div class="hero-content">
+            <span class="eyebrow">AI-POWERED CROP HEALTH SUPPORT</span>
+
+            <h1>Understand your black pepper leaves better.</h1>
+
+            <p>
+                Explore image-based nutrient deficiency classification
+                and find relevant fertilizer and organic manure guidance
+                through one simple platform.
+            </p>
+
+            <a class="primary-link" href="/analysis">
+                Analyze a Leaf <span aria-hidden="true">→</span>
+            </a>
+
+            <p class="hero-note">
+                Image-based prediction support for black pepper cultivation.
+            </p>
+        </div>
+
+        <div class="hero-visual" role="img" aria-label="Black pepper leaf health illustration">
+            <div class="leaf-circle">
+                <span aria-hidden="true">🌿</span>
+            </div>
+
+            <div class="visual-caption">
+                <span class="status-dot"></span>
+                Black Pepper Leaf Health
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">EXPLORE PIPERGUARD</span>
+                <h2>Your crop health workspace</h2>
+            </div>
+
+            <p>
+                Tools and information designed around black pepper
+                leaf nutrient deficiency detection.
+            </p>
+        </div>
+
+        <div class="feature-grid">
+            <article class="feature-card">
+                <div class="feature-icon" aria-hidden="true">🔍</div>
+                <h3>Leaf Analysis</h3>
+                <p>
+                    Upload or capture a leaf image and view the
+                    model's predicted class and recommendations.
+                </p>
+                <a class="feature-action" href="/analysis">
+                    Open analysis →
+                </a>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon" aria-hidden="true">🌱</div>
+                <h3>Nutrient Guide</h3>
+                <p>
+                    Learn about healthy leaves and the four nutrient
+                    deficiency classes supported by the model.
+                </p>
+                <a class="feature-action" href="/guide">
+                    Explore the guide →
+                </a>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon" aria-hidden="true">📋</div>
+                <h3>Analysis History</h3>
+                <p>
+                    Review previous predictions saved by the
+                    PiperGuard analysis system.
+                </p>
+                <a class="feature-action" href="/history-page">
+                    View history →
+                </a>
+            </article>
+        </div>
+    </section>
+
+    <section class="information-section">
+        <span class="eyebrow">ABOUT THE PROJECT</span>
+        <h2>Technology supporting crop health awareness</h2>
+
+        <p>
+            PiperGuard uses a trained MobileNetV2 image classification
+            model to predict one of five supported classes. Results are
+            informational and do not replace agricultural diagnosis
+            or soil testing.
+        </p>
+
+        <a class="secondary-link" href="/about">
+            Discover PiperGuard →
+        </a>
+    </section>
+</main>
+
+<footer class="footer">
+    <div class="footer-logo">🌿 PiperGuard</div>
+    <p>AI-Based Black Pepper Leaf Nutrient Deficiency Detection</p>
+    <a href="/about">About the project</a>
+</footer>
+</body>
+</html>

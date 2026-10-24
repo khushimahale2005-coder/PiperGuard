@@ -1,0 +1,501 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#173d2b">
+    <meta name="description" content="View previous PiperGuard black pepper leaf analysis results.">
+
+    <title>Analysis History | PiperGuard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .history-page {
+            width: min(1100px, 100%);
+            margin: 0 auto;
+            padding: 48px 24px 72px;
+        }
+
+        .history-heading {
+            margin-bottom: 12px;
+        }
+
+        .history-heading h1 {
+            margin: 12px 0;
+            color: #173d2b;
+            font-size: clamp(28px, 4vw, 42px);
+            line-height: 1.2;
+        }
+
+        .history-heading p {
+            max-width: 680px;
+            color: #627267;
+            line-height: 1.7;
+        }
+
+        .history-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 28px 0 18px;
+        }
+
+        .history-count {
+            color: #52665a;
+            font-size: 14px;
+        }
+
+        .history-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .history-button {
+            border: 1px solid #d7e2d9;
+            background: white;
+            color: #173d2b;
+            border-radius: 10px;
+            padding: 11px 16px;
+            cursor: pointer;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .history-button:hover:not(:disabled) {
+            background: #f1f6f2;
+            border-color: #a8c0ae;
+        }
+
+        .history-button.primary {
+            background: #173d2b;
+            border-color: #173d2b;
+            color: white;
+        }
+
+        .history-button.primary:hover:not(:disabled) {
+            background: #24543a;
+        }
+
+        .history-button.clear {
+            color: #a12d2d;
+        }
+
+        .history-button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .history-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e0e8e1;
+            border-radius: 14px;
+            background: white;
+            box-shadow: 0 8px 28px rgba(23, 61, 43, 0.05);
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 680px;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 16px;
+            text-align: left;
+            vertical-align: middle;
+            border-bottom: 1px solid #edf1ed;
+            font-size: 14px;
+        }
+
+        .history-table th {
+            background: #f3f7f3;
+            color: #234a34;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .history-table tbody tr:hover {
+            background: #fafcf9;
+        }
+
+        .history-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .history-status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #edf5ee;
+            color: #285b38;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .history-status.healthy {
+            background: #eaf5eb;
+            color: #24643a;
+        }
+
+        .history-status.deficiency {
+            background: #fff3df;
+            color: #855718;
+        }
+
+        .history-message {
+            padding: 32px 20px;
+            text-align: center;
+            color: #627267;
+            line-height: 1.7;
+        }
+
+        .history-error {
+            color: #a12d2d;
+        }
+
+        .history-empty-icon {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 30px;
+        }
+
+        .history-footer-link {
+            display: inline-block;
+            margin-top: 26px;
+            color: #24543a;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .history-footer-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .history-page {
+                padding: 30px 16px 48px;
+            }
+
+            .history-toolbar {
+                align-items: flex-start;
+            }
+
+            .history-actions {
+                width: 100%;
+            }
+
+            .history-button {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <a class="logo" href="/">🌿 PiperGuard</a>
+
+    <nav class="navigation" aria-label="Main navigation">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/analysis">Leaf Analysis</a>
+        <a class="nav-link" href="/guide">Nutrient Guide</a>
+        <a class="nav-link active" href="/history" aria-current="page">History</a>
+        <a class="nav-link" href="/about">About</a>
+    </nav>
+</header>
+
+<main class="history-page">
+
+    <section class="history-heading">
+        <span class="eyebrow">YOUR PREVIOUS RESULTS</span>
+        <h1>Analysis History</h1>
+        <p>
+            Review previous black pepper leaf predictions made with
+            PiperGuard. These image-based results are informational and
+            do not replace agricultural diagnosis or soil testing.
+        </p>
+    </section>
+
+    <section aria-label="Prediction history">
+
+        <div class="history-toolbar">
+            <p id="historyCount" class="history-count">
+                Loading saved predictions...
+            </p>
+
+            <div class="history-actions">
+                <button
+                    type="button"
+                    id="refreshHistoryButton"
+                    class="history-button primary">
+                    ↻ Refresh
+                </button>
+
+                <button
+                    type="button"
+                    id="clearHistoryButton"
+                    class="history-button clear">
+                    Clear History
+                </button>
+            </div>
+        </div>
+
+        <div
+            id="historyMessage"
+            class="history-message"
+            role="status"
+            aria-live="polite">
+            Loading your saved predictions...
+        </div>
+
+        <div id="historyTableContainer" class="history-table-wrap" hidden>
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th scope="col">No.</th>
+                        <th scope="col">Prediction</th>
+                        <th scope="col">Confidence</th>
+                        <th scope="col">Date &amp; Time</th>
+                        <th scope="col">Image Filename</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyTableBody"></tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <a class="history-footer-link" href="/">← Back to Home</a>
+
+</main>
+
+<footer class="footer">
+    <div class="footer-logo">🌿 PiperGuard</div>
+    <p>AI-Based Black Pepper Leaf Nutrient Deficiency Detection</p>
+    <a href="/about">About the project</a>
+</footer>
+
+<script>
+"use strict";
+
+const historyCount = document.getElementById("historyCount");
+const historyMessage = document.getElementById("historyMessage");
+const historyTableContainer = document.getElementById("historyTableContainer");
+const historyTableBody = document.getElementById("historyTableBody");
+
+const refreshButton = document.getElementById("refreshHistoryButton");
+const clearButton = document.getElementById("clearHistoryButton");
+
+function formatDate(value) {
+    if (!value) {
+        return "Not available";
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return String(value);
+    }
+
+    return date.toLocaleString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function createCell(value) {
+    const cell = document.createElement("td");
+
+    cell.textContent =
+        value === null || value === undefined || value === ""
+            ? "—"
+            : String(value);
+
+    return cell;
+}
+
+function renderHistory(records) {
+    historyTableBody.replaceChildren();
+    historyTableContainer.hidden = true;
+
+    historyCount.textContent =
+        `${records.length} saved prediction${records.length === 1 ? "" : "s"}`;
+
+    if (records.length === 0) {
+        historyMessage.classList.remove("history-error");
+
+        const icon = document.createElement("span");
+        icon.className = "history-empty-icon";
+        icon.textContent = "📋";
+
+        const title = document.createElement("strong");
+        title.textContent = "No predictions yet";
+
+        const description = document.createElement("p");
+        description.textContent =
+            "Your saved analyses will appear here after you analyze a leaf.";
+
+        const analyzeLink = document.createElement("a");
+        analyzeLink.href = "/analysis";
+        analyzeLink.className = "history-footer-link";
+        analyzeLink.textContent = "Analyze a leaf →";
+
+        historyMessage.replaceChildren(icon, title, description, analyzeLink);
+        return;
+    }
+
+    historyMessage.classList.remove("history-error");
+    historyMessage.textContent = "Your saved predictions are shown below.";
+
+    records.forEach((item, index) => {
+        const row = document.createElement("tr");
+
+        row.appendChild(createCell(index + 1));
+
+        const predictionCell = document.createElement("td");
+        const badge = document.createElement("span");
+
+        const predictionName = item.predicted_class || "Unknown prediction";
+        badge.className = "history-status";
+
+        if (
+            String(item.detected_class || "").toUpperCase() === "HEALTHY_LEAVES"
+        ) {
+            badge.classList.add("healthy");
+        } else {
+            badge.classList.add("deficiency");
+        }
+
+        badge.textContent = predictionName;
+        predictionCell.appendChild(badge);
+        row.appendChild(predictionCell);
+
+        let confidenceText = "—";
+
+        if (
+            item.confidence !== null &&
+            item.confidence !== undefined &&
+            Number.isFinite(Number(item.confidence))
+        ) {
+            confidenceText = `${Number(item.confidence).toFixed(2)}%`;
+        }
+
+        row.appendChild(createCell(confidenceText));
+        row.appendChild(createCell(formatDate(item.created_at)));
+        row.appendChild(createCell(item.image_filename));
+
+        historyTableBody.appendChild(row);
+    });
+
+    historyTableContainer.hidden = false;
+}
+
+async function loadHistory() {
+    refreshButton.disabled = true;
+    clearButton.disabled = true;
+
+    historyMessage.classList.remove("history-error");
+    historyMessage.textContent = "Loading your saved predictions...";
+    historyCount.textContent = "";
+
+    try {
+        const response = await fetch("/api/history", {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            },
+            cache: "no-store"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "Unable to load prediction history.");
+        }
+
+        renderHistory(Array.isArray(data.history) ? data.history : []);
+
+    } catch (error) {
+        console.error("History loading error:", error);
+
+        historyTableBody.replaceChildren();
+        historyTableContainer.hidden = true;
+        historyCount.textContent = "";
+
+        historyMessage.classList.add("history-error");
+        historyMessage.textContent =
+            "Unable to load history. Make sure the Flask server is running and the /api/history endpoint is available.";
+    } finally {
+        refreshButton.disabled = false;
+        clearButton.disabled = false;
+    }
+}
+
+async function clearHistory() {
+    const confirmed = window.confirm(
+        "Are you sure you want to delete all saved prediction history? This action cannot be undone."
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    refreshButton.disabled = true;
+    clearButton.disabled = true;
+
+    historyMessage.classList.remove("history-error");
+    historyMessage.textContent = "Clearing saved history...";
+
+    try {
+        const response = await fetch("/api/history/clear", {
+            method: "POST",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "Unable to clear prediction history.");
+        }
+
+        renderHistory([]);
+        historyMessage.textContent = "Your prediction history has been cleared.";
+
+    } catch (error) {
+        console.error("Clear history error:", error);
+
+        historyMessage.classList.add("history-error");
+        historyMessage.textContent =
+            "Unable to clear history. Check the Flask terminal for details.";
+
+    } finally {
+        refreshButton.disabled = false;
+        clearButton.disabled = false;
+    }
+}
+
+refreshButton.addEventListener("click", loadHistory);
+clearButton.addEventListener("click", clearHistory);
+
+loadHistory();
+</script>
+
+</body>
+</html>
