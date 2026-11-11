@@ -1,4 +1,4 @@
-from ultralytics import YOLO
+
 import io
 import os
 import sqlite3
@@ -25,21 +25,16 @@ MODEL_PATH = os.path.join(
     BASE_DIR, "model", "BlackPepper_MobileNetV2_Best.keras"
 )
 
-LEAF_DETECTOR_PATH = os.path.join(
-    BASE_DIR, "model", "yolo11x_leaf.pt"
-)
-
 if os.environ.get("VERCEL") == "1":
     HISTORY_DB = os.path.join("/tmp", "prediction_history.db")
 else:
     HISTORY_DB = os.path.join(BASE_DIR, "prediction_history.db")
+
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024
 
 ALLOWED_EXTENSIONS = {
     ".jpg", ".jpeg", ".png", ".webp", ".bmp"
 }
-
-LEAF_DETECTION_THRESHOLD = 0.25
 
 app = Flask(
     __name__,
@@ -70,47 +65,7 @@ print("Classifier output shape:", model.output_shape)
 
 
 # ============================================================
-# 3. LOAD YOLO LEAF DETECTOR
-# ============================================================
-
-print("Loading PiperGuard leaf detector...")
-
-if not os.path.isfile(LEAF_DETECTOR_PATH):
-    raise FileNotFoundError(
-        f"Leaf detector not found: {LEAF_DETECTOR_PATH}"
-    )
-
-leaf_detector = YOLO(LEAF_DETECTOR_PATH)
-detector_names = leaf_detector.names
-
-print("Detector classes:", detector_names)
-
-if isinstance(detector_names, dict):
-    leaf_class_ids = [
-        int(class_id)
-        for class_id, class_name in detector_names.items()
-        if str(class_name).strip().lower() == "leaf"
-    ]
-else:
-    leaf_class_ids = [
-        index
-        for index, class_name in enumerate(detector_names)
-        if str(class_name).strip().lower() == "leaf"
-    ]
-
-if not leaf_class_ids:
-    raise ValueError(
-        "No class named 'leaf' exists in the YOLO detector. "
-        f"Available classes: {detector_names}"
-    )
-
-LEAF_CLASS_ID = leaf_class_ids[0]
-
-print("Leaf detector loaded successfully!")
-
-
-# ============================================================
-# 4. CLASS NAMES
+# 3. CLASS NAMES
 # KEEP THE SAME ORDER USED DURING MODEL TRAINING
 # ============================================================
 
@@ -132,7 +87,7 @@ DISPLAY_NAMES = {
 
 
 # ============================================================
-# 5. FERTILIZER RECOMMENDATIONS
+# 4. FERTILIZER RECOMMENDATIONS
 # ============================================================
 
 FERTILIZER_RECOMMENDATIONS = {
@@ -220,7 +175,7 @@ FERTILIZER_RECOMMENDATIONS = {
 
 
 # ============================================================
-# 6. DATABASE INITIALIZATION
+# 5. DATABASE INITIALIZATION
 # ============================================================
 
 def initialize_history_db():
@@ -245,7 +200,7 @@ initialize_history_db()
 
 
 # ============================================================
-# 7. SMART FARMING CHATBOT KNOWLEDGE
+# 6. SMART FARMING CHATBOT KNOWLEDGE
 # RULE-BASED CHATBOT - NO API KEY REQUIRED
 # ============================================================
 
@@ -325,7 +280,6 @@ def get_chatbot_reply(message, detected_class=None):
     if not text:
         return "Please type a question about black pepper farming."
 
-    # Explain the latest prediction when a class is supplied.
     result_phrases = (
         "my result",
         "prediction result",
@@ -365,7 +319,6 @@ def get_chatbot_reply(message, detected_class=None):
             "deficiencies."
         )
 
-    # Greetings.
     if text in ("hi", "hello", "hey", "hi there", "hello there"):
         return (
             "Hello! 🌿 I'm the PiperGuard Smart Farming Assistant. "
@@ -373,7 +326,6 @@ def get_chatbot_reply(message, detected_class=None):
             "organic manure, or black pepper plant care."
         )
 
-    # Identify the nutrient or topic.
     if any(word in text for word in (
         "magnesium", "mg deficiency"
     )):
@@ -403,7 +355,6 @@ def get_chatbot_reply(message, detected_class=None):
     else:
         key = None
 
-    # Respond to a recognized nutrient topic.
     if key:
         info = CHATBOT_KNOWLEDGE[key]
         recommendation = FERTILIZER_RECOMMENDATIONS[key]
@@ -428,7 +379,6 @@ def get_chatbot_reply(message, detected_class=None):
             f"Care guidance: {info['care']}"
         )
 
-    # General organic manure guidance.
     if any(word in text for word in (
         "organic manure", "compost", "farmyard manure"
     )):
@@ -439,7 +389,6 @@ def get_chatbot_reply(message, detected_class=None):
             "local black pepper cultivation guidance."
         )
 
-    # General plant care.
     if any(word in text for word in (
         "plant care", "care tips", "maintain",
         "prevention", "water", "drainage", "watering"
@@ -453,7 +402,6 @@ def get_chatbot_reply(message, detected_class=None):
             "5. Follow recommendations from local agricultural experts."
         )
 
-    # General fertilizer questions.
     if "fertilizer" in text or "fertiliser" in text:
         return (
             "The right fertilizer depends on the confirmed nutrient "
@@ -475,7 +423,7 @@ def get_chatbot_reply(message, detected_class=None):
 
 
 # ============================================================
-# 8. CHATBOT API
+# 7. CHATBOT API
 # ============================================================
 
 @app.route("/chat", methods=["POST"])
@@ -518,96 +466,7 @@ def chatbot():
 
 
 # ============================================================
-# 9. DETECT AND CROP THE LARGEST LEAF
-# ============================================================
-
-def detect_and_crop_leaf(image):
-    """
-    Detect leaves using YOLO and crop the largest detected leaf.
-
-    Returns:
-        cropped_leaf, confidence, bounding_box
-
-    If no leaf is detected:
-        None, None, None
-    """
-
-    image = image.convert("RGB")
-    image_array = np.asarray(image)
-
-    results = leaf_detector.predict(
-        source=image_array,
-        conf=LEAF_DETECTION_THRESHOLD,
-        verbose=False
-    )
-
-    if not results:
-        return None, None, None
-
-    boxes = results[0].boxes
-
-    if boxes is None or len(boxes) == 0:
-        return None, None, None
-
-    width, height = image.size
-    candidates = []
-
-    for box in boxes:
-        class_id = int(box.cls[0].item())
-
-        if class_id != LEAF_CLASS_ID:
-            continue
-
-        coordinates = box.xyxy[0].cpu().numpy()
-        x1, y1, x2, y2 = coordinates.astype(int)
-
-        x1 = max(0, min(int(x1), width - 1))
-        y1 = max(0, min(int(y1), height - 1))
-        x2 = max(0, min(int(x2), width))
-        y2 = max(0, min(int(y2), height))
-
-        if x2 <= x1 or y2 <= y1:
-            continue
-
-        confidence = float(box.conf[0].item())
-        area = (x2 - x1) * (y2 - y1)
-
-        candidates.append(
-            (area, confidence, x1, y1, x2, y2)
-        )
-
-    if not candidates:
-        return None, None, None
-
-    # Select the largest detected leaf.
-    _, confidence, x1, y1, x2, y2 = max(
-        candidates,
-        key=lambda item: item[0]
-    )
-
-    # Add padding around the leaf.
-    pad_x = int((x2 - x1) * 0.08)
-    pad_y = int((y2 - y1) * 0.08)
-
-    x1 = max(0, x1 - pad_x)
-    y1 = max(0, y1 - pad_y)
-    x2 = min(width, x2 + pad_x)
-    y2 = min(height, y2 + pad_y)
-
-    cropped_leaf = image.crop((x1, y1, x2, y2))
-
-    bounding_box = {
-        "x1": int(x1),
-        "y1": int(y1),
-        "x2": int(x2),
-        "y2": int(y2)
-    }
-
-    return cropped_leaf, float(confidence), bounding_box
-
-
-# ============================================================
-# 10. WEBSITE PAGE ROUTES
+# 8. WEBSITE PAGE ROUTES
 # ============================================================
 
 @app.route("/")
@@ -641,7 +500,7 @@ def about_page():
 
 
 # ============================================================
-# 11. HEALTH CHECK API
+# 9. HEALTH CHECK API
 # ============================================================
 
 @app.route("/api/health", methods=["GET"])
@@ -650,13 +509,13 @@ def health_check():
         "success": True,
         "message": "PiperGuard backend is running.",
         "model_loaded": model is not None,
-        "leaf_detector_loaded": leaf_detector is not None,
+        "classifier": "MobileNetV2",
         "classes": len(CLASS_NAMES)
     }), 200
 
 
 # ============================================================
-# 12. IMAGE PREDICTION API
+# 10. IMAGE PREDICTION API
 # ============================================================
 
 @app.route("/predict", methods=["POST"])
@@ -718,27 +577,11 @@ def predict():
 
         original_width, original_height = image.size
 
-        # Detect and crop the largest leaf.
-        leaf_image, leaf_confidence, leaf_box = (
-            detect_and_crop_leaf(image)
-        )
-
-        if leaf_image is None:
-            return jsonify({
-                "success": False,
-                "code": "LEAF_NOT_DETECTED",
-                "leaf_detected": False,
-                "error": (
-                    "No leaf was detected in this image. Please upload "
-                    "a clear photo containing a visible black pepper leaf."
-                )
-            }), 422
-
-        # Resize to the model's expected input dimensions.
+        # Resize the uploaded image directly for MobileNetV2.
         resampling = getattr(Image, "Resampling", Image).LANCZOS
-        leaf_image = leaf_image.resize((224, 224), resampling)
+        image = image.resize((224, 224), resampling)
 
-        image_array = np.asarray(leaf_image, dtype=np.float32)
+        image_array = np.asarray(image, dtype=np.float32)
         image_array = np.expand_dims(image_array, axis=0)
         image_array = preprocess_input(image_array)
 
@@ -808,11 +651,6 @@ def predict():
             "status": status,
             "confidence": round(confidence, 2),
             "recommendation": recommendation,
-            "leaf_detected": True,
-            "leaf_detection_confidence": round(
-                float(leaf_confidence) * 100, 2
-            ),
-            "leaf_bounding_box": leaf_box,
             "original_size": f"{original_width}x{original_height}",
             "model_input": "224x224"
         }), 200
@@ -830,7 +668,7 @@ def predict():
 
 
 # ============================================================
-# 13. GET PREDICTION HISTORY
+# 11. GET PREDICTION HISTORY
 # ============================================================
 
 @app.route("/api/history", methods=["GET"])
@@ -868,7 +706,7 @@ def get_prediction_history():
 
 
 # ============================================================
-# 14. CLEAR PREDICTION HISTORY
+# 12. CLEAR PREDICTION HISTORY
 # ============================================================
 
 @app.route("/api/history/clear", methods=["POST"])
@@ -892,7 +730,7 @@ def clear_prediction_history():
 
 
 # ============================================================
-# 15. ERROR HANDLERS
+# 13. ERROR HANDLERS
 # ============================================================
 
 @app.errorhandler(413)
@@ -923,7 +761,7 @@ def internal_server_error(_error):
 
 
 # ============================================================
-# 16. START SERVER
+# 14. START SERVER
 # ============================================================
 
 if __name__ == "__main__":

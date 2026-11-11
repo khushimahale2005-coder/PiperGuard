@@ -18,3 +18,8 @@ __pycache__/
 
 # IDE files
 .vscode/
+backend/model/yolo11x_leaf.pt
+app.py
+backend/app_backup.py
+yolo26n.pt
+BlackPepper_MobileNetV2_Best.keras
