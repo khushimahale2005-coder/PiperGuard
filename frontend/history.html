@@ -1,4 +1,4 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -204,7 +204,7 @@
 <body>
 
 <header class="header">
-    <a class="logo" href="/">ðŸŒ¿ PiperGuard</a>
+    <a class="logo" href="/">&#127807; PiperGuard</a>
 
     <nav class="navigation" aria-label="Main navigation">
         <a class="nav-link" href="/">Home</a>
@@ -239,7 +239,7 @@
                     type="button"
                     id="refreshHistoryButton"
                     class="history-button primary">
-                    â†» Refresh
+                    &#8635; Refresh
                 </button>
 
                 <button
@@ -277,12 +277,12 @@
 
     </section>
 
-    <a class="history-footer-link" href="/">â† Back to Home</a>
+    <a class="history-footer-link" href="/">Back to Home &#8594;</a>
 
 </main>
 
 <footer class="footer">
-    <div class="footer-logo">ðŸŒ¿ PiperGuard</div>
+    <div class="footer-logo">&#127807; PiperGuard</div>
     <p>AI-Based Black Pepper Leaf Nutrient Deficiency Detection</p>
     <a href="/about">About the project</a>
 </footer>
@@ -341,7 +341,7 @@ function renderHistory(records) {
 
         const icon = document.createElement("span");
         icon.className = "history-empty-icon";
-        icon.textContent = "ðŸ“‹";
+        icon.textContent = "&#128203;";
 
         const title = document.createElement("strong");
         title.textContent = "No predictions yet";
@@ -353,7 +353,7 @@ function renderHistory(records) {
         const analyzeLink = document.createElement("a");
         analyzeLink.href = "/analysis";
         analyzeLink.className = "history-footer-link";
-        analyzeLink.textContent = "Analyze a leaf â†’";
+        analyzeLink.textContent = "Analyze a leaf &#8594;";
 
         historyMessage.replaceChildren(icon, title, description, analyzeLink);
         return;
