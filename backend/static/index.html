@@ -1,378 +1,348 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PiperGuard | Black Pepper Health</title>
-    <link rel="stylesheet" href="/static/style.css">
-</head>
+<!-- PiperGuard Smart Farming Assistant -->
+<div id="piper-chat">
+    <button id="chatToggle" class="chat-toggle"
+            type="button" aria-label="Open farming assistant"
+            aria-expanded="false">
+        🌿 <span>Ask PiperGuard</span>
+    </button>
 
-<body>
-
-    <!-- Navigation -->
-    <header class="header">
-        <a class="logo" href="#home">🌿 PiperGuard</a>
-
-        <nav class="navigation" aria-label="Main navigation">
-            <a class="nav-link" href="#history">History</a>
-            <a class="nav-link active" href="#home">Home</a>
-            <a class="nav-link" href="#analyze">Analyze Leaf</a>
-            <a class="nav-link" href="#nutrient-guide">Nutrient Guide</a>
-            <a class="nav-link" href="#about">About</a>
-        </nav>
-    </header>
-
-    <main>
-
-        <!-- Home Dashboard -->
-        <section class="dashboard-hero" id="home">
-            <div class="hero-content">
-                <span class="eyebrow">AI-POWERED PLANT HEALTH</span>
-
-                <h1>Understand Your Black Pepper Leaves.</h1>
-
-                <p>
-                    Analyze leaf images to identify possible nutrient deficiencies
-                    and explore relevant fertilizer and organic manure options.
-                </p>
-
-                <a class="primary-link" href="#analyze">
-                    Start Leaf Analysis <span>→</span>
-                </a>
-
-                <p class="hero-note">
-                    Image-based nutrient deficiency classification
-                </p>
+    <section id="chatWidget" class="chat-widget" hidden>
+        <header class="chat-header">
+            <div>
+                <strong>🌿 PiperGuard Assistant</strong>
+                <small>Black pepper farming support</small>
             </div>
+            <button id="chatClose" type="button"
+                    aria-label="Close chat">×</button>
+        </header>
 
-            <div class="hero-visual" aria-hidden="true">
-                <div class="leaf-circle">
-                    <span>🌿</span>
-                </div>
-                <div class="visual-caption">
-                    <span class="status"></span>
-                    Black Pepper Leaf Analysis
-                </div>
+        <div id="chatMessages" class="chat-messages" aria-live="polite">
+            <div class="chat-bubble bot">
+                Hello! Ask me about leaf deficiencies, fertilizer guidance,
+                organic manure, or black pepper plant care.
             </div>
-        </section>
-
-        <!-- Dashboard Feature Cards -->
-        <section class="dashboard-section">
-            <div class="section-heading">
-                <div>
-                    <span class="eyebrow">YOUR WORKSPACE</span>
-                    <h2>Explore PiperGuard</h2>
-                </div>
-                <p>Tools to support black pepper leaf health assessment.</p>
-            </div>
-
-            <div class="feature-grid">
-
-                <a class="feature-card" href="#analyze">
-                    <span class="feature-icon">🔬</span>
-                    <h3>Leaf Analysis</h3>
-                    <p>Upload or capture a leaf image for nutrient deficiency classification.</p>
-                    <span class="feature-action">Analyze a leaf →</span>
-                </a>
-
-                <a class="feature-card" href="#nutrient-guide">
-                    <span class="feature-icon">🌱</span>
-                    <h3>Nutrient Guide</h3>
-                    <p>Explore the four nutrient categories supported by your model.</p>
-                    <span class="feature-action">Explore guide →</span>
-                </a>
-
-                <a class="feature-card" href="#recommendation-info">
-                    <span class="feature-icon">🧑‍🌾</span>
-                    <h3>Fertilizer &amp; Manure</h3>
-                    <p>Learn about fertilizer and organic manure options for nutrient management.</p>
-                    <span class="feature-action">View information →</span>
-                </a>
-
-            </div>
-        </section>
-
-        <!-- Leaf Analysis -->
-        <section class="workspace-section" id="analyze">
-
-            <!-- Analysis Heading -->
-            <div class="section-heading">
-                <div>
-                    <span class="eyebrow">IMAGE CLASSIFICATION</span>
-                    <h2>Analyze Your Leaf</h2>
-                </div>
-                <p>Choose a clear image of a black pepper leaf.</p>
-            </div>
-
-            <!-- Image Guidelines: separate row -->
-            <div class="image-guidelines">
-                <h4>📸 Tips for Better Predictions</h4>
-
-                <ul>
-                    <li>Focus on one black pepper leaf at a time.</li>
-                    <li>Make sure the leaf is clear and in focus.</li>
-                    <li>Ensure good lighting so leaf colours are visible.</li>
-                    <li>Avoid blurry images and excessive background.</li>
-                    <li>Capture the entire leaf, including its edges and veins.</li>
-                </ul>
-
-                <p>
-                    <strong>Note:</strong> Clear, single-leaf images may improve
-                    prediction quality. Results are estimates and may not always
-                    identify the correct deficiency.
-                </p>
-            </div>
-
-            <!-- Upload Card -->
-            <div class="upload-card">
-
-                <div class="upload-intro">
-                    <span class="upload-symbol">📷</span>
-                    <h3>Upload a leaf image</h3>
-                    <p>Choose an existing photo or capture a new one.</p>
-                </div>
-
-                <div class="input-buttons">
-
-                    <label class="input-button">
-                        <span>🖼️</span>
-                        <strong>Choose from Gallery</strong>
-                        <input
-                            type="file"
-                            id="galleryInput"
-                            accept="image/*"
-                            hidden
-                        >
-                    </label>
-
-                    <label class="input-button">
-                        <span>📸</span>
-                        <strong>Take a Photo</strong>
-                        <input
-                            type="file"
-                            id="cameraInput"
-                            accept="image/*"
-                            capture="environment"
-                            hidden
-                        >
-                    </label>
-
-                </div>
-
-                <div id="previewContainer" class="preview-container">
-                    <img
-                        id="previewImage"
-                        src=""
-                        alt="Selected black pepper leaf"
-                    >
-                </div>
-
-                <button id="analyzeButton" class="analyze-button">
-                    Analyze Leaf →
-                </button>
-
-                <div id="loading" class="loading">
-                    Analyzing image...
-                </div>
-
-                <!-- Prediction Result -->
-                <div id="result" class="result">
-
-                    <h2>Analysis Result</h2>
-
-                    <div class="result-main">
-                        <p class="result-label">Predicted Class</p>
-                        <h3 id="prediction">-</h3>
-                        <p id="status">-</p>
-                    </div>
-
-                    <!-- Fertilizer and Manure Recommendations -->
-                    <section
-                        id="recommendationSection"
-                        class="recommendation-section"
-                        style="display: none;"
-                    >
-                        <h2>🌱 Fertilizer &amp; Manure Recommendations</h2>
-
-                        <h3 id="recommendationTitle">Recommendations</h3>
-
-                        <p>
-                            <strong>Recommended Fertilizer</strong>
-                            <span id="fertilizerText"></span>
-                        </p>
-
-                        <p>
-                            <strong>Organic Manure</strong>
-                            <span id="manureText"></span>
-                        </p>
-                    </section>
-
-                </div>
-            </div>
-        </section>
-        
-<!-- Prediction History -->
-<section class="dashboard-section" id="history">
-
-    <div class="section-heading">
-        <div>
-            <span class="eyebrow">PREVIOUS ANALYSES</span>
-            <h2>Prediction History</h2>
         </div>
-        <p>Review your recent black pepper leaf predictions.</p>
-    </div>
 
-    <div class="history-panel">
-        <div class="history-toolbar">
-            <p id="historyMessage" role="status">
-                Loading prediction history...
-            </p>
-
-            <button type="button" id="refreshHistoryButton">
-                Refresh
+        <div class="chat-suggestions">
+            <button type="button"
+                    data-question="What are the symptoms of iron deficiency?">
+                Iron deficiency
             </button>
-
-            <button type="button" id="clearHistoryButton">
-                Clear History
+            <button type="button"
+                    data-question="How can I manage magnesium deficiency?">
+                Magnesium
+            </button>
+            <button type="button"
+                    data-question="What organic manure can I use?">
+                Organic manure
+            </button>
+            <button type="button"
+                    data-question="Explain my result">
+                Explain my result
             </button>
         </div>
 
-        <div id="historyList" class="history-list"></div>
-    </div>
+        <form id="chatForm" class="chat-form">
+            <input id="chatInput" type="text"
+                   placeholder="Ask about black pepper..."
+                   maxlength="500" autocomplete="off" required>
+            <button type="submit" aria-label="Send message">➤</button>
+        </form>
 
-</section>
+        <p class="chat-disclaimer">
+            General guidance only. Confirm suspected deficiencies
+            with an agricultural expert.
+        </p>
+    </section>
+</div>
 
+<style>
+#piper-chat {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 99999;
+    font-family: Arial, sans-serif;
+}
 
-        <!-- Interactive Nutrient Guide -->
-        <section class="dashboard-section" id="nutrient-guide">
+#piper-chat .chat-toggle {
+    border: 0;
+    border-radius: 30px;
+    padding: 14px 20px;
+    background: #176b45;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 5px 20px #0002;
+}
 
-            <div class="section-heading">
-                <div>
-                    <span class="eyebrow">LEARN &amp; EXPLORE</span>
-                    <h2>Nutrient Guide</h2>
-                </div>
-                <p>
-                    Explore common symptoms and nutrient management information
-                    for black pepper plants.
-                </p>
-            </div>
+#piper-chat .chat-widget {
+    position: absolute;
+    right: 0;
+    bottom: 65px;
+    width: 350px;
+    height: 480px;
+    max-height: 75vh;
+    background: white;
+    color: #20352a;
+    border: 1px solid #dce8df;
+    border-radius: 16px;
+    box-shadow: 0 8px 35px #0003;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
 
-            <div class="nutrient-grid">
+#piper-chat .chat-widget[hidden] {
+    display: none !important;
+}
 
-                <button type="button" class="nutrient-card"
-                    data-nutrient="nitrogen"
-                    aria-controls="nutrientDetails">
-                    <span class="nutrient-symbol">N</span>
-                    <h3>Nitrogen</h3>
-                    <p>Learn about nitrogen's role in leaf growth and common deficiency symptoms.</p>
-                    <span class="feature-action">View details →</span>
-                </button>
+#piper-chat .chat-header {
+    flex-shrink: 0;
+    background: #176b45;
+    color: white;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
 
-                <button type="button" class="nutrient-card"
-                    data-nutrient="potassium"
-                    aria-controls="nutrientDetails">
-                    <span class="nutrient-symbol">K</span>
-                    <h3>Potassium</h3>
-                    <p>Explore potassium's role in water regulation and plant function.</p>
-                    <span class="feature-action">View details →</span>
-                </button>
+#piper-chat .chat-header strong,
+#piper-chat .chat-header small {
+    display: block;
+}
 
-                <button type="button" class="nutrient-card"
-                    data-nutrient="magnesium"
-                    aria-controls="nutrientDetails">
-                    <span class="nutrient-symbol">Mg</span>
-                    <h3>Magnesium</h3>
-                    <p>Understand magnesium's role in chlorophyll and leaf appearance.</p>
-                    <span class="feature-action">View details →</span>
-                </button>
+#piper-chat .chat-header small {
+    margin-top: 5px;
+    opacity: .85;
+}
 
-                <button type="button" class="nutrient-card"
-                    data-nutrient="iron"
-                    aria-controls="nutrientDetails">
-                    <span class="nutrient-symbol">Fe</span>
-                    <h3>Iron</h3>
-                    <p>Learn about iron's role in chlorophyll formation and young leaves.</p>
-                    <span class="feature-action">View details →</span>
-                </button>
+#piper-chat #chatClose {
+    background: transparent;
+    color: white;
+    border: 0;
+    font-size: 27px;
+    cursor: pointer;
+}
 
-            </div>
+#piper-chat .chat-messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px;
+    background: #f7faf7;
+}
 
-            <div id="nutrientDetails"
-                class="nutrient-details"
-                role="region"
-                aria-live="polite"
-                hidden>
+#piper-chat .chat-bubble {
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
 
-                <button type="button" id="closeNutrientDetails"
-                    class="close-details">
-                    ✕ Close details
-                </button>
+#piper-chat .chat-bubble.bot {
+    background: #e4f2e8;
+    color: #183b29;
+    margin-right: 20px;
+}
 
-                <span class="eyebrow">NUTRIENT INFORMATION</span>
-                <h3 id="nutrientDetailTitle">Select a nutrient</h3>
+#piper-chat .chat-bubble.user {
+    background: #176b45;
+    color: white;
+    margin-left: 30px;
+}
 
-                <div class="detail-block">
-                    <h4>Role in the plant</h4>
-                    <p id="nutrientRole"></p>
-                </div>
+#piper-chat .chat-suggestions {
+    flex-shrink: 0;
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    overflow-x: auto;
+}
 
-                <div class="detail-block">
-                    <h4>Common symptoms</h4>
-                    <p id="nutrientSymptoms"></p>
-                </div>
+#piper-chat .chat-suggestions button {
+    flex-shrink: 0;
+    border: 1px solid #b9d7c3;
+    border-radius: 16px;
+    background: white;
+    color: #176b45;
+    padding: 7px 9px;
+    font-size: 11px;
+    cursor: pointer;
+}
 
-                <div class="detail-block">
-                    <h4>Management options</h4>
-                    <p id="nutrientManagement"></p>
-                </div>
+#piper-chat .chat-form {
+    flex-shrink: 0;
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid #eee;
+}
 
-                <p class="guide-note">
-                    Symptoms can overlap with other nutrient problems, pests,
-                    diseases or environmental stress. Confirm the cause before
-                    choosing a fertilizer or application rate.
-                </p>
+#piper-chat #chatInput {
+    min-width: 0;
+    flex: 1;
+    padding: 11px;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    outline-color: #176b45;
+}
 
-            </div>
-        </section>
+#piper-chat .chat-form button {
+    border: 0;
+    border-radius: 50%;
+    width: 40px;
+    flex-shrink: 0;
+    background: #176b45;
+    color: white;
+    cursor: pointer;
+}
 
-        <!-- Recommendation Information -->
-        <section class="information-section" id="recommendation-info">
-            <span class="eyebrow">NUTRIENT MANAGEMENT</span>
-            <h2>From Classification to Care</h2>
+#piper-chat .chat-disclaimer {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0 12px 10px;
+    font-size: 10px;
+    color: #66756b;
+}
 
-            <p>
-                PiperGuard provides fertilizer and organic manure information
-                based on the model's predicted class. Confirm suspected
-                deficiencies with appropriate agricultural advice before
-                deciding on fertilizer type or application rate.
-            </p>
+@media (max-width: 420px) {
+    #piper-chat {
+        right: 12px;
+        bottom: 12px;
+    }
 
-            <a class="secondary-link" href="#analyze">Analyze a Leaf →</a>
-        </section>
+    #piper-chat .chat-widget {
+        width: calc(100vw - 24px);
+        max-height: 75vh;
+    }
+}
+</style>
 
-        <!-- About -->
-        <section class="about-section" id="about">
-            <span class="eyebrow">ABOUT THE PROJECT</span>
-            <h2>Technology for Black Pepper Leaf Health</h2>
+<script>
+(() => {
+    const toggle = document.getElementById("chatToggle");
+    const panel = document.getElementById("chatWidget");
+    const close = document.getElementById("chatClose");
+    const form = document.getElementById("chatForm");
+    const input = document.getElementById("chatInput");
+    const messages = document.getElementById("chatMessages");
 
-            <p>
-                PiperGuard is an AI-based project designed to classify
-                black pepper leaf images into supported health and nutrient
-                deficiency categories and present related management information.
-            </p>
-        </section>
+    if (!toggle || !panel || !close || !form || !input || !messages) {
+        console.error("PiperGuard chatbot elements are missing.");
+        return;
+    }
 
-    </main>
+    let latestDetectedClass = null;
+    let sending = false;
 
-    <!-- Footer -->
-    <footer class="footer">
-        <a class="logo footer-logo" href="#home">🌿 PiperGuard</a>
-        <p>AI-Based Black Pepper Leaf Deficiency Detection</p>
-        <a href="#home">Back to top ↑</a>
-    </footer>
+    function openChat() {
+        panel.hidden = false;
+        toggle.setAttribute("aria-expanded", "true");
+        input.focus();
+    }
 
-    <script src="/static/script.js"></script>
+    function closeChat() {
+        panel.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+    }
+
+    toggle.addEventListener("click", () => {
+        if (panel.hidden) {
+            openChat();
+        } else {
+            closeChat();
+        }
+    });
+
+    close.addEventListener("click", closeChat);
+
+    function addMessage(text, sender) {
+        const bubble = document.createElement("div");
+        bubble.className = "chat-bubble " + sender;
+        bubble.textContent = text;
+        messages.appendChild(bubble);
+        messages.scrollTop = messages.scrollHeight;
+        return bubble;
+    }
+
+    async function sendMessage(question) {
+        question = question.trim();
+
+        if (!question || sending) return;
+
+        sending = true;
+        openChat();
+
+        addMessage(question, "user");
+        input.value = "";
+        input.disabled = true;
+
+        const waiting = addMessage("Thinking...", "bot");
+
+        try {
+            const response = await fetch("/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: question,
+                    detected_class: latestDetectedClass
+                })
+            });
+
+            const data = await response.json();
+            waiting.remove();
+
+            addMessage(
+                data.reply || data.error || "Please try again.",
+                "bot"
+            );
+
+            if (!response.ok) {
+                console.warn("Chatbot returned HTTP", response.status);
+            }
+        } catch (error) {
+            waiting.remove();
+
+            addMessage(
+                "I couldn't connect to PiperGuard. Check that the Flask server is running.",
+                "bot"
+            );
+
+            console.error("Chatbot request failed:", error);
+        } finally {
+            sending = false;
+            input.disabled = false;
+            input.focus();
+        }
+    }
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+        sendMessage(input.value);
+    });
+
+    document.querySelectorAll(
+        "#piper-chat .chat-suggestions [data-question]"
+    ).forEach(button => {
+        button.addEventListener("click", () => {
+            sendMessage(button.dataset.question);
+        });
+    });
+
+    // Called after a successful leaf prediction.
+    window.setPiperGuardChatPrediction = function(className) {
+        latestDetectedClass = className;
+    };
+})();
+</script>
 
 </body>
 </html>
