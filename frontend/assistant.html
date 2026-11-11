@@ -1,0 +1,567 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#174d32">
+
+    <title>Smart Farming Assistant | PiperGuard</title>
+
+    <style>
+        :root {
+            --primary: #21633f;
+            --dark-green: #174d32;
+            --light-green: #edf5ed;
+            --background: #f4f8f3;
+            --text: #203528;
+            --muted: #617267;
+            --border: #dce7dd;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        /* Navigation */
+        header {
+            background: var(--dark-green);
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        nav a:hover,
+        nav a.active {
+            text-decoration: underline;
+            text-underline-offset: 5px;
+        }
+
+        /* Main content */
+        main {
+            width: min(900px, 94%);
+            margin: 36px auto;
+        }
+
+        .intro {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .eyebrow {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .intro h1 {
+            color: var(--dark-green);
+            font-size: clamp(27px, 4vw, 38px);
+            margin: 12px 0;
+        }
+
+        .intro p {
+            color: var(--muted);
+            line-height: 1.7;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        /* Chat card */
+        .chat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 28px rgba(23, 59, 36, 0.08);
+        }
+
+        .chat-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px 22px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .bot-icon {
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 13px;
+            font-size: 25px;
+        }
+
+        .chat-header h3 {
+            margin: 0 0 6px;
+            font-size: 18px;
+        }
+
+        .chat-header p {
+            margin: 0;
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* Messages */
+        #messages {
+            height: 390px;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 13px 16px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .bot {
+            background: var(--light-green);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .user {
+            background: var(--primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .error {
+            background: #fff0ef;
+            color: #8b2525;
+        }
+
+        /* Suggested questions */
+        .suggestion-area {
+            padding: 0 20px 18px;
+        }
+
+        .suggestion-title {
+            margin: 0 0 10px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .suggestions button {
+            border: 1px solid #b8d4bd;
+            background: #f5faf5;
+            color: #245c38;
+            border-radius: 20px;
+            padding: 10px 13px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .suggestions button:hover {
+            background: #e2f0e3;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed !important;
+        }
+
+        /* Message input */
+        .chat-form {
+            border-top: 1px solid #e6ece6;
+            padding: 16px;
+            display: flex;
+            gap: 10px;
+            background: white;
+        }
+
+        #question {
+            flex: 1;
+            min-width: 0;
+            border: 1px solid #ccd9cd;
+            border-radius: 12px;
+            padding: 13px 15px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+        }
+
+        #question:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(33, 99, 63, 0.1);
+        }
+
+        #sendButton {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 0 22px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #sendButton:hover {
+            background: var(--dark-green);
+        }
+
+        /* Footer note */
+        .note {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin: 18px auto;
+            max-width: 700px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 17px 5%;
+            }
+
+            header h2 {
+                font-size: 22px;
+            }
+
+            nav {
+                gap: 12px;
+            }
+
+            nav a {
+                font-size: 12px;
+            }
+
+            main {
+                margin: 24px auto;
+            }
+
+            #messages {
+                height: 350px;
+                padding: 15px;
+            }
+
+            .message {
+                max-width: 95%;
+            }
+
+            .suggestion-area {
+                padding: 0 14px 15px;
+            }
+
+            .chat-form {
+                padding: 12px;
+                gap: 8px;
+            }
+
+            #question {
+                padding: 12px;
+            }
+
+            #sendButton {
+                padding: 0 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>ðŸŒ¿ PiperGuard</h2>
+
+        <nav aria-label="Main navigation">
+            <a href="/">Home</a>
+            <a href="/analysis">Analysis</a>
+            <a href="/guide">Guide</a>
+            <a href="/history">History</a>
+            <a href="/about">About</a>
+            <a href="/assistant" class="active" aria-current="page">Assistant</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="intro">
+            <div class="eyebrow">Your farming companion</div>
+
+            <h1>Smart Farming Assistant ðŸŒ±</h1>
+
+            <p>
+                Ask questions about black pepper cultivation, nutrient
+                deficiencies, fertilizer management, organic manure and plant care.
+            </p>
+        </section>
+
+        <section class="chat-card">
+
+            <div class="chat-header">
+                <div class="bot-icon">ðŸŒ¿</div>
+
+                <div>
+                    <h3>PiperGuard Assistant</h3>
+                    <p>Ready to help with your farming questions</p>
+                </div>
+            </div>
+
+            <div
+                id="messages"
+                aria-live="polite"
+                aria-label="Chat messages"
+            >
+                <div class="message bot">
+                    Hello! Welcome to PiperGuard. ðŸŒ±
+
+                    I can help you understand nutrient deficiency symptoms,
+                    fertilizer guidance, organic manure and black pepper plant care.
+
+                    What would you like to know?
+                </div>
+            </div>
+
+            <div class="suggestion-area">
+                <p class="suggestion-title">Try asking</p>
+
+                <div class="suggestions">
+                    <button
+                        type="button"
+                        data-question="What are the symptoms of nitrogen deficiency?"
+                    >
+                        Nitrogen deficiency
+                    </button>
+
+                    <button
+                        type="button"
+                        data-question="How can I manage potassium deficiency?"
+                    >
+                        Potassium deficiency
+                    </button>
+
+                    <button
+                        type="button"
+                        data-question="What are the symptoms of magnesium deficiency?"
+                    >
+                        Magnesium deficiency
+                    </button>
+
+                    <button
+                        type="button"
+                        data-question="What organic manure can I use?"
+                    >
+                        Organic manure
+                    </button>
+
+                    <button
+                        type="button"
+                        data-question="Give me black pepper plant care tips."
+                    >
+                        Plant care
+                    </button>
+                </div>
+            </div>
+
+            <form class="chat-form" id="chatForm">
+                <input
+                    id="question"
+                    name="question"
+                    type="text"
+                    placeholder="Ask your farming question..."
+                    maxlength="500"
+                    autocomplete="off"
+                    aria-label="Your farming question"
+                    required
+                >
+
+                <button id="sendButton" type="submit">
+                    Send âž¤
+                </button>
+            </form>
+
+        </section>
+
+        <p class="note">
+            This assistant provides general farming guidance.
+            Image predictions are not confirmed agricultural diagnoses.
+            Confirm fertilizer requirements with a local agricultural expert.
+        </p>
+    </main>
+
+    <script>
+        (() => {
+            "use strict";
+
+            const form = document.getElementById("chatForm");
+            const input = document.getElementById("question");
+            const messages = document.getElementById("messages");
+            const sendButton = document.getElementById("sendButton");
+
+            const suggestionButtons =
+                document.querySelectorAll("[data-question]");
+
+            let sending = false;
+
+            function addMessage(text, type) {
+                const message = document.createElement("div");
+
+                message.className = "message " + type;
+                message.textContent = text;
+
+                messages.appendChild(message);
+                messages.scrollTop = messages.scrollHeight;
+
+                return message;
+            }
+
+            function setBusy(busy) {
+                sending = busy;
+                input.disabled = busy;
+                sendButton.disabled = busy;
+
+                sendButton.textContent = busy
+                    ? "Sending..."
+                    : "Send âž¤";
+
+                suggestionButtons.forEach(button => {
+                    button.disabled = busy;
+                });
+            }
+
+            async function sendMessage(question) {
+                question = question.trim();
+
+                if (!question || sending) {
+                    return;
+                }
+
+                if (question.length > 500) {
+                    addMessage(
+                        "Please keep your question under 500 characters.",
+                        "bot error"
+                    );
+                    return;
+                }
+
+                addMessage(question, "user");
+                input.value = "";
+
+                setBusy(true);
+
+                const waiting = addMessage("Thinking...", "bot");
+
+                try {
+                    const response = await fetch("/chat", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept": "application/json"
+                        },
+                        body: JSON.stringify({
+                            message: question,
+                            detected_class: null
+                        })
+                    });
+
+                    let data;
+
+                    try {
+                        data = await response.json();
+                    } catch {
+                        throw new Error(
+                            "The server returned an invalid response. " +
+                            "Check the Flask terminal."
+                        );
+                    }
+
+                    if (!response.ok || data.success !== true) {
+                        throw new Error(
+                            data.reply ||
+                            data.error ||
+                            "Unable to get a reply from the assistant."
+                        );
+                    }
+
+                    waiting.textContent =
+                        data.reply || "Please try asking another question.";
+
+                } catch (error) {
+                    console.error("PiperGuard assistant error:", error);
+
+                    waiting.classList.add("error");
+                    waiting.textContent =
+                        "Sorry, I couldn't connect to the assistant. " +
+                        "Check that Flask is running and the /chat route " +
+                        "is available, then try again.";
+
+                } finally {
+                    setBusy(false);
+                    input.focus();
+                    messages.scrollTop = messages.scrollHeight;
+                }
+            }
+
+            form.addEventListener("submit", event => {
+                event.preventDefault();
+                sendMessage(input.value);
+            });
+
+            suggestionButtons.forEach(button => {
+                button.addEventListener("click", () => {
+                    sendMessage(button.dataset.question || "");
+                });
+            });
+
+        })();
+    </script>
+
+</body>
+</html>
+
