@@ -3,14 +3,14 @@ import io
 import os
 import sqlite3
 from datetime import datetime
+from threading import Lock
 
 import numpy as np
-import tensorflow as tf
+from ai_edge_litert.interpreter import Interpreter
 from PIL import Image, UnidentifiedImageError
 from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
-from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
 
 
 # ============================================================
@@ -22,7 +22,7 @@ TEMPLATE_DIR = os.path.join(BASE_DIR, "templates")
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 
 MODEL_PATH = os.path.join(
-    BASE_DIR, "model", "BlackPepper_MobileNetV2_Best.keras"
+    BASE_DIR, "model", "BlackPepper_MobileNetV2.tflite"
 )
 
 if os.environ.get("VERCEL") == "1":
@@ -48,20 +48,28 @@ app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_SIZE
 
 
 # ============================================================
-# 2. LOAD MOBILENETV2 CLASSIFIER
+# 2. LOAD MOBILENETV2 CLASSIFIER USING LITERT
 # ============================================================
 
-print("Loading PiperGuard MobileNetV2 classifier...")
+print("Loading PiperGuard MobileNetV2 LiteRT classifier...")
 
 if not os.path.isfile(MODEL_PATH):
     raise FileNotFoundError(
         f"Classifier model not found: {MODEL_PATH}"
     )
 
-model = tf.keras.models.load_model(MODEL_PATH)
+interpreter = Interpreter(model_path=MODEL_PATH)
+interpreter.allocate_tensors()
 
-print("MobileNetV2 classifier loaded successfully!")
-print("Classifier output shape:", model.output_shape)
+input_details = interpreter.get_input_details()
+output_details = interpreter.get_output_details()
+
+# Protect the interpreter during simultaneous requests.
+interpreter_lock = Lock()
+
+print("MobileNetV2 LiteRT classifier loaded successfully!")
+print("Input shape:", input_details[0]["shape"])
+print("Output shape:", output_details[0]["shape"])
 
 
 # ============================================================
@@ -508,8 +516,8 @@ def health_check():
     return jsonify({
         "success": True,
         "message": "PiperGuard backend is running.",
-        "model_loaded": model is not None,
-        "classifier": "MobileNetV2",
+        "model_loaded": interpreter is not None,
+        "classifier": "MobileNetV2 LiteRT",
         "classes": len(CLASS_NAMES)
     }), 200
 
@@ -581,12 +589,22 @@ def predict():
         resampling = getattr(Image, "Resampling", Image).LANCZOS
         image = image.resize((224, 224), resampling)
 
+        # Same MobileNetV2 preprocessing used during training.
         image_array = np.asarray(image, dtype=np.float32)
         image_array = np.expand_dims(image_array, axis=0)
-        image_array = preprocess_input(image_array)
+        image_array = (image_array / 127.5) - 1.0
 
-        # Run MobileNetV2 classification.
-        predictions = model.predict(image_array, verbose=0)
+        # Run classification using the LiteRT interpreter.
+        with interpreter_lock:
+            interpreter.set_tensor(
+                input_details[0]["index"],
+                image_array.astype(input_details[0]["dtype"])
+            )
+            interpreter.invoke()
+            predictions = interpreter.get_tensor(
+                output_details[0]["index"]
+            )
+
         predictions = np.asarray(predictions)
 
         if predictions.ndim != 2 or predictions.shape[0] != 1:
